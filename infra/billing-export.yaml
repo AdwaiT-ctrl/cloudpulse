@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: billing-export
+  namespace: applications
+data:
+  VALIDATE_BEFORE_SEND: "false"
+  INVALID_RECORD_POLICY: forward
+  ENABLE_IDEMPOTENCE: "false"
+  MAX_LATENESS_HOURS: "12"

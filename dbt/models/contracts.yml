@@ -295,3 +295,57 @@ models:
         data_type: bigint
         data_tests:
           - not_null
+  - name: finops_incidents
+    columns:
+      - name: incident_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: kind
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [hpa, orphan, tag_drift, schema, delivery]
+      - name: resource_id
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: service
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: team
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: window_start
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: window_end
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: root_cause
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: monthly_savings_usd
+        data_type: decimal(18,2)
+        data_tests:
+          - not_null
+      - name: review
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: kubernetes_diff
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: slack_json
+        data_type: varchar
+        data_tests:
+          - not_null

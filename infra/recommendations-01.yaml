@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendations-01
+  namespace: applications
+  annotations:
+    billing.cloudpulse.local/center: product
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: recommendations
+  template:
+    metadata:
+      labels:
+        app: recommendations
+    spec:
+      containers:
+        - name: recommendations
+          image: nginx:1.28-alpine
+          ports:
+            - containerPort: 80

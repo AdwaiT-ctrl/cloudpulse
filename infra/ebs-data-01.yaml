@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ebs-data-01
+  namespace: applications
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2048Gi

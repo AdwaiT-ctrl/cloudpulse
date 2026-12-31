@@ -13,5 +13,6 @@ RUN --mount=type=cache,target=/root/.cache/uv pip install --no-cache-dir uv==0.1
 COPY src/ src/
 COPY dbt/ dbt/
 COPY tests/ tests/
+COPY infra/ infra/
 USER pulse
 CMD ["python", "-m", "cloudpulse", "--help"]

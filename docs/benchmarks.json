@@ -1,0 +1,111 @@
+{
+  "bronze_eps": 162878.67,
+  "dbt_passed": 97,
+  "duration_scope": "Dagster startup, broker read, Bronze, full dbt refresh, scoring, Delta and report",
+  "estimated_monthly_savings_usd": 2688.72,
+  "evaluation": {
+    "corrupt_events": 24,
+    "dlq_capture_pct": 100.0,
+    "dlq_caught": 24,
+    "dlq_false_positives": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 6
+  },
+  "events": 12360,
+  "hourly_batches": 504,
+  "incident_count": 6,
+  "landing": {
+    "events": 12360,
+    "land_seconds": 0.07588470799964853,
+    "produce_seconds": 0.5235837500003981,
+    "quarantined": 24,
+    "reasons": {
+      "BilledCost greater_than_equal": 8,
+      "ChargePeriodStart missing": 8,
+      "Tags dict_type": 8
+    },
+    "start": 49440,
+    "stop": 61800
+  },
+  "latency_scope": "Prepared hourly compute batch, forest decision function and policy filter",
+  "machine": "aarch64",
+  "measured_at": "2026-12-31T10:57:49.240986+00:00",
+  "p95_ms": 2.1969,
+  "pipeline_seconds": 9.7073,
+  "pricing_basis": "Illustrative USD, 30 HPA nights and 730 volume hours",
+  "producer_eps": 23606.54,
+  "pytest_passed": 24,
+  "python": "3.12.16",
+  "replay": {
+    "duplicates": {
+      "dim_service": 0,
+      "dim_team_scd2": 0,
+      "dq_sla_metrics": 0,
+      "fct_daily_cost": 0,
+      "fct_hourly_usage": 0,
+      "finops_incidents": 0,
+      "resource_hour": 0,
+      "silver_charges": 0
+    },
+    "late_proof": {
+      "backfilled": 24,
+      "recovered_usd": "64.716800",
+      "watermark": "2026-02-15 23:00:00"
+    },
+    "offsets": [
+      49440,
+      61800
+    ],
+    "same_tables": true
+  },
+  "run_id": "ebc7f268-1570-4234-be17-eaf7d110a19f",
+  "seed": 42,
+  "summary": {
+    "as_of": "2026-02-15",
+    "budget": 43500.0,
+    "burn": 663.733178,
+    "forecast": 17896.852755,
+    "mtd": 9268.321435
+  },
+  "tables": {
+    "dim_service": {
+      "rows": 13,
+      "sha256": "b5a372a9e2dd7759b6babf4db9704085f837cfc51040d30ddd2356d01986f57e",
+      "version": 0
+    },
+    "dim_team_scd2": {
+      "rows": 5,
+      "sha256": "11e659beca34d45256280e94cb32881a8b4ce934faeeea506a641ba510a568d8",
+      "version": 0
+    },
+    "dq_sla_metrics": {
+      "rows": 43,
+      "sha256": "763a9924805d9af2424abb4f92951d5cd3c563216a09d2b412da4a5e87e52f3f",
+      "version": 0
+    },
+    "fct_daily_cost": {
+      "rows": 513,
+      "sha256": "afef54e46a1a792d3ef289b0c9f3e0331d45fafc91e23cd92ee1004d9caf0799",
+      "version": 0
+    },
+    "fct_hourly_usage": {
+      "rows": 12312,
+      "sha256": "e50fa5c1a663deac80af6ae3bfec39a859c5296735776fccbe4b6af1de4a23fd",
+      "version": 0
+    },
+    "finops_incidents": {
+      "rows": 6,
+      "sha256": "99cd69ac252b270cc704c92a04cfdc94ece471d2f96695209e17c65a79923f7e",
+      "version": 0
+    },
+    "silver_charges": {
+      "rows": 12312,
+      "sha256": "219bb3792388011c2cd790fd34ff1eeee43f0cfb92553a27cde7d375a1a27684",
+      "version": 2
+    }
+  }
+}

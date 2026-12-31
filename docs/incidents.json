@@ -1,0 +1,290 @@
+[
+  {
+    "incident_id": "e0c3cbf07d122e93",
+    "kind": "hpa",
+    "kubernetes_diff": "diff --git a/infra/ml-inference-01.yaml b/infra/ml-inference-01.yaml\n--- a/infra/ml-inference-01.yaml\n+++ b/infra/ml-inference-01.yaml\n@@ -5,7 +5,7 @@\n   namespace: applications\n spec:\n   minReplicas: 4\n-  maxReplicas: 28\n+  maxReplicas: 11\n   scaleTargetRef:\n     apiVersion: apps/v1\n     kind: Deployment\n",
+    "monthly_savings_usd": 2427.6,
+    "resource_id": "ml-inference-01",
+    "review": "Load-test the cap against peak traffic and verify latency and queue depth before rollout.",
+    "root_cause": "Replicas reached 28 with a peak seasonal z of 163.2. Isolation Forest also flagged the burst. Cap at the training p99 of 11 if this pattern recurs nightly.",
+    "service": "ml-inference",
+    "slack": {
+      "blocks": [
+        {
+          "text": {
+            "text": "ml-inference · ml-inference-01 · commerce",
+            "type": "plain_text"
+          },
+          "type": "header"
+        },
+        {
+          "text": {
+            "text": "2026-02-09T00:00:00 to 2026-02-09T07:00:00 UTC\nReplicas reached 28 with a peak seasonal z of 163.2. Isolation Forest also flagged the burst. Cap at the training p99 of 11 if this pattern recurs nightly.\nEstimated monthly savings: $2,427.60",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "text": {
+            "text": "Load-test the cap against peak traffic and verify latency and queue depth before rollout.",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "elements": [
+            {
+              "text": "CloudPulse · e0c3cbf07d122e93",
+              "type": "plain_text"
+            }
+          ],
+          "type": "context"
+        }
+      ],
+      "text": "ml-inference · ml-inference-01 · commerce — Replicas reached 28 with a peak seasonal z of 163.2. Isolation Forest also flagged the burst. Cap at the training p99 of 11 if this pattern recurs nightly."
+    },
+    "team": "commerce",
+    "window_end": "2026-02-09T07:00:00.000",
+    "window_start": "2026-02-09T00:00:00.000"
+  },
+  {
+    "incident_id": "7ecd231e9f33a06b",
+    "kind": "tag_drift",
+    "kubernetes_diff": "diff --git a/infra/recommendations-01.yaml b/infra/recommendations-01.yaml\n--- a/infra/recommendations-01.yaml\n+++ b/infra/recommendations-01.yaml\n@@ -13,6 +13,8 @@\n   template:\n     metadata:\n       labels:\n+        cost_center: product\n+        owner_team: commerce\n         app: recommendations\n     spec:\n       containers:\n",
+    "monthly_savings_usd": 0.0,
+    "resource_id": "recommendations-01",
+    "review": "Verify the current cost center with the service owner and inspect the next billing export.",
+    "root_cause": "Missing allocation tags left $542.26 outside team chargeback. Fixing attribution does not reduce billed spend.",
+    "service": "recommendations",
+    "slack": {
+      "blocks": [
+        {
+          "text": {
+            "text": "recommendations · recommendations-01 · unallocated",
+            "type": "plain_text"
+          },
+          "type": "header"
+        },
+        {
+          "text": {
+            "text": "2026-02-07T00:00:00 to 2026-02-16T00:00:00 UTC\nMissing allocation tags left $542.26 outside team chargeback. Fixing attribution does not reduce billed spend.\nEstimated monthly savings: $0.00",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "text": {
+            "text": "Verify the current cost center with the service owner and inspect the next billing export.",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "elements": [
+            {
+              "text": "CloudPulse · 7ecd231e9f33a06b",
+              "type": "plain_text"
+            }
+          ],
+          "type": "context"
+        }
+      ],
+      "text": "recommendations · recommendations-01 · unallocated — Missing allocation tags left $542.26 outside team chargeback. Fixing attribution does not reduce billed spend."
+    },
+    "team": "unallocated",
+    "window_end": "2026-02-16T00:00:00.000",
+    "window_start": "2026-02-07T00:00:00.000"
+  },
+  {
+    "incident_id": "2ba7c8d9958ca729",
+    "kind": "delivery",
+    "kubernetes_diff": "diff --git a/infra/billing-export.yaml b/infra/billing-export.yaml\n--- a/infra/billing-export.yaml\n+++ b/infra/billing-export.yaml\n@@ -6,5 +6,5 @@\n data:\n   VALIDATE_BEFORE_SEND: \"false\"\n   INVALID_RECORD_POLICY: forward\n-  ENABLE_IDEMPOTENCE: \"false\"\n-  MAX_LATENESS_HOURS: \"12\"\n+  ENABLE_IDEMPOTENCE: \"true\"\n+  MAX_LATENESS_HOURS: \"72\"\n",
+    "monthly_savings_usd": 0.0,
+    "resource_id": "billing-export",
+    "review": "Restart exporters in stages. Reconcile replay offsets and prior-day totals before closing.",
+    "root_cause": "24 repeated deliveries and 24 late charges. Reconcile by event ID.",
+    "service": "billing-ingestion",
+    "slack": {
+      "blocks": [
+        {
+          "text": {
+            "text": "billing-ingestion · billing-export · finops",
+            "type": "plain_text"
+          },
+          "type": "header"
+        },
+        {
+          "text": {
+            "text": "2026-02-06T00:00:00 to 2026-02-07T00:00:00 UTC\n24 repeated deliveries and 24 late charges. Reconcile by event ID.\nEstimated monthly savings: $0.00",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "text": {
+            "text": "Restart exporters in stages. Reconcile replay offsets and prior-day totals before closing.",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "elements": [
+            {
+              "text": "CloudPulse · 2ba7c8d9958ca729",
+              "type": "plain_text"
+            }
+          ],
+          "type": "context"
+        }
+      ],
+      "text": "billing-ingestion · billing-export · finops — 24 repeated deliveries and 24 late charges. Reconcile by event ID."
+    },
+    "team": "finops",
+    "window_end": "2026-02-07T00:00:00.000",
+    "window_start": "2026-02-06T00:00:00.000"
+  },
+  {
+    "incident_id": "b7cf7c039fceca33",
+    "kind": "schema",
+    "kubernetes_diff": "diff --git a/infra/billing-export.yaml b/infra/billing-export.yaml\n--- a/infra/billing-export.yaml\n+++ b/infra/billing-export.yaml\n@@ -4,7 +4,7 @@\n   name: billing-export\n   namespace: applications\n data:\n-  VALIDATE_BEFORE_SEND: \"false\"\n-  INVALID_RECORD_POLICY: forward\n+  VALIDATE_BEFORE_SEND: \"true\"\n+  INVALID_RECORD_POLICY: quarantine\n   ENABLE_IDEMPOTENCE: \"false\"\n   MAX_LATENESS_HOURS: \"12\"\n",
+    "monthly_savings_usd": 0.0,
+    "resource_id": "billing-export",
+    "review": "Canary producer validation and replay corrected records with their original event IDs.",
+    "root_cause": "24 invalid records quarantined. Inspect the Bronze rejection codes.",
+    "service": "billing-ingestion",
+    "slack": {
+      "blocks": [
+        {
+          "text": {
+            "text": "billing-ingestion · billing-export · finops",
+            "type": "plain_text"
+          },
+          "type": "header"
+        },
+        {
+          "text": {
+            "text": "2026-02-05T00:00:00 to 2026-02-06T00:00:00 UTC\n24 invalid records quarantined. Inspect the Bronze rejection codes.\nEstimated monthly savings: $0.00",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "text": {
+            "text": "Canary producer validation and replay corrected records with their original event IDs.",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "elements": [
+            {
+              "text": "CloudPulse · b7cf7c039fceca33",
+              "type": "plain_text"
+            }
+          ],
+          "type": "context"
+        }
+      ],
+      "text": "billing-ingestion · billing-export · finops — 24 invalid records quarantined. Inspect the Bronze rejection codes."
+    },
+    "team": "finops",
+    "window_end": "2026-02-06T00:00:00.000",
+    "window_start": "2026-02-05T00:00:00.000"
+  },
+  {
+    "incident_id": "2c1f3b6d8aa275cd",
+    "kind": "orphan",
+    "kubernetes_diff": "diff --git a/infra/ebs-data-01.yaml b/infra/ebs-data-01.yaml\ndeleted file mode 100644\n--- a/infra/ebs-data-01.yaml\n+++ /dev/null\n@@ -1,10 +0,0 @@\n-apiVersion: v1\n-kind: PersistentVolumeClaim\n-metadata:\n-  name: ebs-data-01\n-  namespace: applications\n-spec:\n-  accessModes: [ReadWriteOnce]\n-  resources:\n-    requests:\n-      storage: 2048Gi\n",
+    "monthly_savings_usd": 163.84,
+    "resource_id": "ebs-data-01",
+    "review": "Require owner sign-off, verify no mounts or consumers, snapshot and test restore, then check the reclaim policy before removing this claim.",
+    "root_cause": "2048 GiB billed while detached for 336 consecutive hours. Estimate assumes a full idle month.",
+    "service": "ebs-data",
+    "slack": {
+      "blocks": [
+        {
+          "text": {
+            "text": "ebs-data · ebs-data-01 · commerce",
+            "type": "plain_text"
+          },
+          "type": "header"
+        },
+        {
+          "text": {
+            "text": "2026-02-02T00:00:00 to 2026-02-16T00:00:00 UTC\n2048 GiB billed while detached for 336 consecutive hours. Estimate assumes a full idle month.\nEstimated monthly savings: $163.84",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "text": {
+            "text": "Require owner sign-off, verify no mounts or consumers, snapshot and test restore, then check the reclaim policy before removing this claim.",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "elements": [
+            {
+              "text": "CloudPulse · 2c1f3b6d8aa275cd",
+              "type": "plain_text"
+            }
+          ],
+          "type": "context"
+        }
+      ],
+      "text": "ebs-data · ebs-data-01 · commerce — 2048 GiB billed while detached for 336 consecutive hours. Estimate assumes a full idle month."
+    },
+    "team": "commerce",
+    "window_end": "2026-02-16T00:00:00.000",
+    "window_start": "2026-02-02T00:00:00.000"
+  },
+  {
+    "incident_id": "a947ede108006b97",
+    "kind": "orphan",
+    "kubernetes_diff": "diff --git a/infra/managed-disk-01.yaml b/infra/managed-disk-01.yaml\ndeleted file mode 100644\n--- a/infra/managed-disk-01.yaml\n+++ /dev/null\n@@ -1,10 +0,0 @@\n-apiVersion: v1\n-kind: PersistentVolumeClaim\n-metadata:\n-  name: managed-disk-01\n-  namespace: applications\n-spec:\n-  accessModes: [ReadWriteOnce]\n-  resources:\n-    requests:\n-      storage: 1024Gi\n",
+    "monthly_savings_usd": 97.28,
+    "resource_id": "managed-disk-01",
+    "review": "Require owner sign-off, verify no mounts or consumers, snapshot and test restore, then check the reclaim policy before removing this claim.",
+    "root_cause": "1024 GiB billed while detached for 336 consecutive hours. Estimate assumes a full idle month.",
+    "service": "managed-disk",
+    "slack": {
+      "blocks": [
+        {
+          "text": {
+            "text": "managed-disk · managed-disk-01 · insights",
+            "type": "plain_text"
+          },
+          "type": "header"
+        },
+        {
+          "text": {
+            "text": "2026-02-02T00:00:00 to 2026-02-16T00:00:00 UTC\n1024 GiB billed while detached for 336 consecutive hours. Estimate assumes a full idle month.\nEstimated monthly savings: $97.28",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "text": {
+            "text": "Require owner sign-off, verify no mounts or consumers, snapshot and test restore, then check the reclaim policy before removing this claim.",
+            "type": "plain_text"
+          },
+          "type": "section"
+        },
+        {
+          "elements": [
+            {
+              "text": "CloudPulse · a947ede108006b97",
+              "type": "plain_text"
+            }
+          ],
+          "type": "context"
+        }
+      ],
+      "text": "managed-disk · managed-disk-01 · insights — 1024 GiB billed while detached for 336 consecutive hours. Estimate assumes a full idle month."
+    },
+    "team": "insights",
+    "window_end": "2026-02-16T00:00:00.000",
+    "window_start": "2026-02-02T00:00:00.000"
+  }
+]

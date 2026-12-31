@@ -1,0 +1,10 @@
+name: cloudpulse
+version: 1.0.0
+profile: cloudpulse
+config-version: 2
+models:
+  cloudpulse:
+    +materialized: table
+    +on_schema_change: fail
+    +contract:
+      enforced: true

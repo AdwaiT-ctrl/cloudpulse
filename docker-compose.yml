@@ -48,11 +48,16 @@ services:
       PULSE_KEY: localpulse
       PULSE_SECRET: local-only-development
     volumes:
-      - .:/app:ro
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - ./scripts:/app/scripts:ro
+      - ./infra:/app/infra:ro
+      - ./dbt:/app/dbt:ro
+      - ./README.md:/app/README.md:ro
       - state:/state
-      - ./docs:/results
   api:
     <<: *app
+    networks: [serving]
     command: uvicorn cloudpulse.api:app --host 0.0.0.0 --port 8000
     ports: ["127.0.0.1:${API_PORT:-8090}:8000"]
     healthcheck:
@@ -62,8 +67,9 @@ services:
       retries: 20
   dashboard:
     <<: *app
-    volumes: [./src:/app/src:ro]
-    command: streamlit run src/cloudpulse/dashboard.py --server.headless=true --server.address=0.0.0.0
+    networks: [serving]
+    volumes: ["./src:/app/src:ro", "./.streamlit:/app/.streamlit:ro"]
+    command: streamlit run src/cloudpulse/dashboard.py --server.headless=true --server.address=0.0.0.0 --browser.serverAddress=localhost
     ports: ["127.0.0.1:${UI_PORT:-8501}:8501"]
     depends_on:
       api: {condition: service_healthy}
@@ -76,3 +82,7 @@ volumes:
   broker:
   objects:
   state:
+networks:
+  serving: {}
+  default:
+    internal: true

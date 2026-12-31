@@ -13,3 +13,4 @@ dbt/dbt_packages/
 dbt/.user.yml
 *.duckdb*
 *.log
+*.tmp

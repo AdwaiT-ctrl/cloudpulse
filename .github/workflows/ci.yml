@@ -1,0 +1,49 @@
+name: Verify CloudPulse
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudpulse-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify Compose and start a clean local stack
+        run: |
+          docker compose --profile cli config --quiet
+          make up
+      - name: Ruff and pytest
+        run: make lint test
+      - name: Materialize the seed-42 stream and run dbt build
+        run: |
+          make seed
+          make run
+          make dbt
+      - name: Run browser-facing checks and replay the exact offsets
+        run: |
+          make smoke
+          make test-replay
+      - name: Validate the release and each proposed Git patch
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8090/v1/report > /tmp/report.json
+          python3 - <<'PY'
+          import json, subprocess
+          with open("/tmp/report.json") as stream:
+              release = json.load(stream)
+          assert release["landing"]["quarantined"] == 24
+          assert release["tables"]["silver_charges"]["rows"] == 12312
+          for entry in release["incidents"]:
+              subprocess.run(["git", "apply", "--check", "-"], input=entry["kubernetes_diff"], text=True, check=True)
+          PY
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down

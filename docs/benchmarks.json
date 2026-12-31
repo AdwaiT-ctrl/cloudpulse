@@ -1,5 +1,5 @@
 {
-  "bronze_eps": 162878.67,
+  "bronze_eps": 144005.8,
   "dbt_passed": 97,
   "duration_scope": "Dagster startup, broker read, Bronze, full dbt refresh, scoring, Delta and report",
   "estimated_monthly_savings_usd": 2688.72,
@@ -20,25 +20,25 @@
   "incident_count": 6,
   "landing": {
     "events": 12360,
-    "land_seconds": 0.07588470799964853,
-    "produce_seconds": 0.5235837500003981,
+    "land_seconds": 0.08582987499903538,
+    "produce_seconds": 0.5220552509999834,
     "quarantined": 24,
     "reasons": {
       "BilledCost greater_than_equal": 8,
       "ChargePeriodStart missing": 8,
       "Tags dict_type": 8
     },
-    "start": 49440,
-    "stop": 61800
+    "start": 61800,
+    "stop": 74160
   },
   "latency_scope": "Prepared hourly compute batch, forest decision function and policy filter",
   "machine": "aarch64",
-  "measured_at": "2026-12-31T10:57:49.240986+00:00",
-  "p95_ms": 2.1969,
-  "pipeline_seconds": 9.7073,
+  "measured_at": "2026-12-31T11:04:13.221986+00:00",
+  "p95_ms": 1.8194,
+  "pipeline_seconds": 9.8005,
   "pricing_basis": "Illustrative USD, 30 HPA nights and 730 volume hours",
-  "producer_eps": 23606.54,
-  "pytest_passed": 24,
+  "producer_eps": 23675.65,
+  "pytest_passed": 28,
   "python": "3.12.16",
   "replay": {
     "duplicates": {
@@ -57,12 +57,12 @@
       "watermark": "2026-02-15 23:00:00"
     },
     "offsets": [
-      49440,
-      61800
+      61800,
+      74160
     ],
     "same_tables": true
   },
-  "run_id": "ebc7f268-1570-4234-be17-eaf7d110a19f",
+  "run_id": "9cd663f1-eaf7-4987-9be6-9af2d3833af0",
   "seed": 42,
   "summary": {
     "as_of": "2026-02-15",
@@ -104,8 +104,8 @@
     },
     "silver_charges": {
       "rows": 12312,
-      "sha256": "219bb3792388011c2cd790fd34ff1eeee43f0cfb92553a27cde7d375a1a27684",
-      "version": 2
+      "sha256": "7bb4c41a58c758030fa75a36941b1868bcb810fe5db5850cdf168e889365b9a8",
+      "version": 3
     }
   }
 }

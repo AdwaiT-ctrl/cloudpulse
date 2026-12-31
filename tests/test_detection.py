@@ -4,10 +4,45 @@ from datetime import timedelta
 import pandas as pd
 import pytest
 
-from cloudpulse.detect import seasonal
+from cloudpulse.detect import detect_compute, seasonal
 from cloudpulse.evaluation import metrics
 from cloudpulse.remediation import incident, patch
-from cloudpulse.source import HOUR, START
+from cloudpulse.source import HOUR, START, encode, generate
+from cloudpulse.stream import reason
+
+
+@pytest.mark.parametrize("seed", [42, 13, 87, 119])
+def test_runaway_against_same_workload_at_normal_load(seed):
+    events, truth = generate(seed)
+    charges = pd.DataFrame([e for e in events if not reason(encode(e))]).drop_duplicates(
+        "x_EventId"
+    )
+    frame = pd.DataFrame(
+        {
+            "resource_id": charges.ResourceId,
+            "hour_utc": pd.to_datetime(charges.ChargePeriodStart, utc=True).dt.tz_localize(None),
+            "unit": charges.ConsumedUnit,
+            "spend": charges.EffectiveCost,
+            "replicas": charges.x_Replicas,
+        }
+    )
+    hits, _, _ = detect_compute(frame)
+    expected = next(row for row in truth["incidents"] if row["kind"] == "hpa")
+    hours = pd.date_range(expected["start"], expected["end"], freq="h", inclusive="left")
+    hours = hours.tz_localize(None)
+    assert hits.resource_id.tolist() == [expected["resource"]] * 7
+    assert hits.hour_utc.tolist() == hours.tolist()
+
+    # Replace only the burst with observed spend and replicas from the same slots a week earlier.
+    target = frame.resource_id.eq(expected["resource"])
+    prior = frame.loc[target].set_index("hour_utc")
+    columns = ["spend", "replicas"]
+    normal = prior.loc[hours - timedelta(days=7), columns]
+    assert normal.replicas.eq(4).all()
+    mask = target & frame.hour_utc.isin(hours)
+    frame.loc[mask, columns] = normal.to_numpy()
+    control_hits, _, _ = detect_compute(frame)
+    assert control_hits.empty
 
 
 def test_causality():

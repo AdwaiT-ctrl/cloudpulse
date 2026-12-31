@@ -86,16 +86,16 @@ flowchart TD
 | Measurement | Result |
 | --- | ---: |
 | Redpanda messages | 12,360 |
-| Producer throughput | 23,607 events/s |
-| Bronze throughput including MinIO readback | 162,879 events/s |
-| Bronze through published Gold and API snapshot | 9.707 s |
-| p95 detection per hourly scoring batch | 2.197 ms |
+| Producer throughput | 23,676 events/s |
+| Bronze throughput including MinIO readback | 144,006 events/s |
+| Bronze through published Gold and API snapshot | 9.800 s |
+| p95 detection per hourly scoring batch | 1.819 ms |
 | DLQ capture | 24/24 (100.0%), 0 false positives |
 | Duplicates after offset replay | 0 |
 | Late charges recovered | 24 |
 | Incident precision / recall / F1 | 1.000 / 1.000 / 1.000 |
 | True / false positives / missed incidents | 6 / 0 / 0 |
-| Tests passed | 97 dbt + 24 pytest |
+| Tests passed | 97 dbt + 28 pytest |
 <!-- /measurements -->
 
 The [machine-readable run](docs/benchmarks.json) records the Dagster run ID, platform, timing scopes, exact offsets, table versions and fingerprints. These measurements come from one local Linux ARM64 run with Python 3.12 and warm containers. Hardware, cache state and Docker resource limits affect throughput.
@@ -117,6 +117,8 @@ The [compute detector](src/cloudpulse/detect.py) compares each resource with up 
 An 80-tree Isolation Forest trains on the first 21 days using spend, replica count, seasonal Z-score and spend ratio. The next 21 days are scored in time order. A compute alert requires a negative forest decision, a Z-score above 5, spend above twice baseline and replicas above the resource’s training p99. Contiguous hits form a single incident.
 
 Detached storage requires at least 24 consecutive hours. Missing tags, schema violations and delivery anomalies use explicit policy checks. The [evaluator](src/cloudpulse/evaluation.py) alone reads the separately written labels during benchmarking. A prediction must match the incident type and resource with at least 50% time-window intersection over union. Each label can match once. The scores cover six controlled incidents from one synthetic seed. Generalization to other workloads remains unmeasured.
+
+The [paired control test](tests/test_detection.py) runs the compute detector twice for each of four traffic seeds (42, 13, 87 and 119). The first run must flag exactly the seven runaway hours. The second replaces only those hours with the same resource’s spend and replicas one week earlier. It must produce zero compute alerts. These checks run in pytest and stay separate from the seed-42 incident metrics.
 
 ## API and operating limits
 

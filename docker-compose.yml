@@ -1,0 +1,78 @@
+name: cloudpulse
+x-app: &app
+  image: cloudpulse:local
+  init: true
+  user: "10001:10001"
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  volumes:
+    - ./src:/app/src:ro
+    - state:/state:ro
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v25.2.4
+    command: [redpanda, start, --mode, dev-container, --smp, "1", --memory, 768M,
+      --reserve-memory, 0M, --overprovisioned, --kafka-addr, "0.0.0.0:9092",
+      --advertise-kafka-addr, "redpanda:9092", --set, "redpanda.enable_metrics_reporter=false"]
+    volumes: [broker:/var/lib/redpanda/data]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -Eq 'Healthy:.+true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  minio:
+    image: cloudpulse-minio:local
+    build:
+      context: .
+      dockerfile: Dockerfile.minio
+    environment:
+      MINIO_ROOT_USER: localpulse
+      MINIO_ROOT_PASSWORD: local-only-development
+      MINIO_UPDATE: "off"
+    volumes: [objects:/data]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 4s
+      retries: 25
+      timeout: 3s
+  pipeline:
+    <<: *app
+    build: .
+    profiles: [cli]
+    environment:
+      DBT_PROFILES_DIR: /app/dbt
+      DBT_TARGET_PATH: /state/target
+      DBT_LOG_PATH: /state/logs
+      RUFF_CACHE_DIR: /tmp/ruff
+      PULSE_KEY: localpulse
+      PULSE_SECRET: local-only-development
+    volumes:
+      - .:/app:ro
+      - state:/state
+      - ./docs:/results
+  api:
+    <<: *app
+    command: uvicorn cloudpulse.api:app --host 0.0.0.0 --port 8000
+    ports: ["127.0.0.1:${API_PORT:-8090}:8000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  dashboard:
+    <<: *app
+    volumes: [./src:/app/src:ro]
+    command: streamlit run src/cloudpulse/dashboard.py --server.headless=true --server.address=0.0.0.0
+    ports: ["127.0.0.1:${UI_PORT:-8501}:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  broker:
+  objects:
+  state:
